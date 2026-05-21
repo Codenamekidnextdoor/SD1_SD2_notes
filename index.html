@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS 3009A — Smart Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e16;--surface:#16161f;--surface2:#1e1e2e;--border:#2e2e3e;
+  --accent:#f97316;--teal:#2dd4bf;--purple:#a78bfa;--pink:#f472b6;
+  --green:#4ade80;--yellow:#fbbf24;--blue:#60a5fa;
+  --txt:#e8e6f0;--txt2:#9896a8;--txt3:#6b698c;
+  --code-bg:#0a0a14;--code-green:#4ade80;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--txt);line-height:1.75;font-size:16px;}
+
+/* HEADER */
+header{
+  padding:70px 40px 60px;
+  background:linear-gradient(135deg,#0e0e16 0%,#1a1025 50%,#0e1525 100%);
+  position:relative;overflow:hidden;border-bottom:1px solid var(--border);
+}
+header::before{
+  content:'';position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,.12) 0%,transparent 65%);
+  top:-300px;right:-200px;pointer-events:none;
+}
+header::after{
+  content:'';position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(45,212,191,.08) 0%,transparent 65%);
+  bottom:-250px;left:-100px;pointer-events:none;
+}
+.badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:600;
+  letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:4px;margin-bottom:18px;}
+header h1{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;
+  line-height:1.1;margin-bottom:10px;}
+header h1 span{color:var(--accent);}
+header p{color:var(--txt2);font-size:15px;margin-top:8px;}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 40px;display:flex;gap:0;overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:100;}
+nav a{display:inline-block;padding:15px 20px;text-decoration:none;color:var(--txt2);
+  font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:.2s;}
+nav a:hover{color:var(--txt);border-bottom-color:var(--accent);}
+
+/* CONTAINER */
+.container{max-width:960px;margin:0 auto;padding:50px 28px;}
+
+/* SECTION */
+.section{margin-bottom:80px;}
+.sec-head{display:flex;align-items:center;gap:16px;margin-bottom:32px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.sec-num{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;
+  color:transparent;-webkit-text-stroke:1.5px var(--accent);line-height:1;}
+.sec-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;}
+.sec-sub{color:var(--txt2);font-size:14px;margin-top:4px;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:26px 28px;margin-bottom:20px;position:relative;overflow:hidden;}
+.card-accent{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.card-accent.teal{background:var(--teal);}
+.card-accent.purple{background:var(--purple);}
+.card-accent.pink{background:var(--pink);}
+.card-accent.green{background:var(--green);}
+.card-accent.yellow{background:var(--yellow);}
+.card-accent.blue{background:var(--blue);}
+.card h3{font-family:'Syne',sans-serif;font-size:17px;margin-bottom:12px;}
+.card p{color:var(--txt2);font-size:15px;}
+.card p+p{margin-top:8px;}
+
+/* MNEMONIC */
+.mnem{background:rgba(251,191,36,.07);border:1px dashed rgba(251,191,36,.35);
+  border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;gap:14px;align-items:flex-start;}
+.mnem-icon{font-size:24px;flex-shrink:0;margin-top:2px;}
+.mnem-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--yellow);display:block;margin-bottom:5px;}
+.mnem-body{color:var(--txt2);font-size:14px;line-height:1.6;}
+.mnem strong{color:var(--yellow);}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:16px 0;}
+.grid-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.grid-item h4{font-family:'Syne',sans-serif;font-size:15px;margin-bottom:8px;}
+.grid-item p{color:var(--txt2);font-size:13px;line-height:1.6;}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
+.pill{font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;}
+.pro{background:rgba(74,222,128,.12);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.con{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.25);}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;}
+th{background:var(--surface2);color:var(--txt);padding:11px 15px;text-align:left;
+  font-weight:600;font-size:13px;letter-spacing:.5px;border-bottom:1px solid var(--border);}
+td{padding:11px 15px;border-bottom:1px solid rgba(46,46,62,.7);color:var(--txt2);}
+tr:hover td{background:rgba(255,255,255,.02);}
+
+/* CODE */
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;
+  padding:20px 22px;overflow-x:auto;margin:14px 0;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;}
+code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.07);
+  color:var(--accent);padding:2px 7px;border-radius:4px;font-size:.85em;}
+pre code{background:none;color:inherit;padding:0;}
+.kw{color:#c792ea;}.cls{color:#82aaff;}.fn{color:var(--teal);}.str{color:#c3e88d;}
+.cm{color:var(--txt3);font-style:italic;}.num{color:#f78c6c;}.dec{color:var(--yellow);}
+
+/* ALERT */
+.alert{border-radius:10px;padding:14px 18px;margin:14px 0;font-size:14px;display:flex;gap:12px;align-items:flex-start;}
+.alert-warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);}
+.alert-info{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.25);}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.alert-body{color:var(--txt2);}
+.alert-body strong{color:var(--txt);}
+
+/* SCRUM TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0;margin:16px 0;}
+.tl-item{display:flex;gap:20px;align-items:flex-start;}
+.tl-dot{flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
+.tl-circle{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:16px;border:2px solid var(--border);}
+.tl-line{width:2px;flex:1;min-height:24px;background:var(--border);margin:4px 0;}
+.tl-content{padding:6px 0 20px;flex:1;}
+.tl-title{font-weight:600;font-size:15px;margin-bottom:4px;}
+.tl-desc{color:var(--txt2);font-size:13px;}
+
+/* COMPARISON CALLOUT */
+.callout{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.25);
+  border-radius:10px;padding:16px 20px;margin:16px 0;}
+.callout-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--purple);
+  margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;}
+
+/* FORMULA BOX */
+.formula{background:var(--code-bg);border:1px solid rgba(45,212,191,.3);border-radius:10px;
+  padding:18px 22px;margin:14px 0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--teal);}
+
+footer{background:var(--surface);border-top:1px solid var(--border);text-align:center;
+  padding:30px;color:var(--txt3);font-size:13px;margin-top:60px;}
+
+@media(max-width:640px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  header,nav{padding-left:20px;padding-right:20px;}
+  .container{padding:30px 16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">COMS 3009A · Software Design · Wits</div>
+  <h1>Smart Study Notes<br><span>S1 &amp; S2</span></h1>
+  <p>Introduction &amp; Methodologies &nbsp;·&nbsp; Requirements Engineering</p>
+</header>
+
+<nav>
+  <a href="#s1">📐 S1: Intro</a>
+  <a href="#methods">🔄 Methodologies</a>
+  <a href="#scrum">🏉 Scrum</a>
+  <a href="#s2">📋 S2: Requirements</a>
+  <a href="#types">📦 Types</a>
+  <a href="#tools">🛠 Tools</a>
+  <a href="#sizing">📏 Sizing</a>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════ S1 ═══════════ -->
+<div class="section" id="s1">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="sec-title">Introduction &amp; Methodologies</div>
+      <div class="sec-sub">What is software design and how do we build software?</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-accent"></div>
+    <h3>🎯 What is Software Design?</h3>
+    <p>Software design is <strong>problem solving + planning a software solution</strong>. It covers <em>low-level</em> component/algorithm design AND <em>high-level</em> architectural design.</p>
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">Mnemonic — "ROADS" (5 aspects of software design)</span>
+        <div class="mnem-body"><strong>R</strong>equirements gathering &nbsp;·&nbsp; <strong>O</strong>bject-oriented design &nbsp;·&nbsp; <strong>A</strong>rchitectural patterns &nbsp;·&nbsp; <strong>D</strong>esign patterns &nbsp;·&nbsp; <strong>S</strong>oftware testing</div>
+      </div>
+    </div>
+    <p>The <strong>Software Engineer</strong> understands HOW the system should interact and <em>designs</em> it. The <strong>Programmer</strong> then <em>implements</em> it. (Often the same person!)</p>
+  </div>
+
+  <div class="section" id="methods">
+    <h3 style="font-family:'Syne',sans-serif;font-size:22px;margin:28px 0 18px;">🔄 The 3 Software Development Methodologies</h3>
+
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">Mnemonic — "WIA" (Waterfall → Iterative → Agile — each builds on the last)</span>
+        <div class="mnem-body">Think of it as evolution: <strong>W</strong>aterfall is the oldest, <strong>I</strong>terative &amp; Incremental adds feedback loops, <strong>A</strong>gile adds time-boxes on top of I&I.</div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="grid-item">
+        <h4>🌊 Waterfall</h4>
+        <p>One phase after another — unidirectional. No going back.</p>
+        <div class="pills" style="margin-top:10px">
+          <span class="pill pro">✓ Simple</span>
+          <span class="pill pro">✓ Easy to manage</span>
+          <span class="pill con">✗ Product only at end</span>
+          <span class="pill con">✗ No feedback</span>
+          <span class="pill con">✗ High risk</span>
+          <span class="pill con">✗ Locked in after planning</span>
+        </div>
+      </div>
+      <div class="grid-item">
+        <h4>🔁 Iterative &amp; Incremental</h4>
+        <p>Build MVP, add increments. Cycle: Plan → Analyse → Implement → Test → Deploy → repeat.</p>
+        <div class="pills" style="margin-top:10px">
+          <span class="pill pro">✓ MVP sooner</span>
+          <span class="pill pro">✓ Client feedback per cycle</span>
+          <span class="pill pro">✓ Accommodates change</span>
+          <span class="pill con">✗ Harder to manage</span>
+          <span class="pill con">✗ Defining increments is hard</span>
+        </div>
+      </div>
+      <div class="grid-item">
+        <h4>⚡ Agile</h4>
+        <p>Builds on I&amp;I. Increments = <strong>time-boxed sprints</strong>. Focus on collaboration over heavy planning.</p>
+        <div class="pills" style="margin-top:10px">
+          <span class="pill pro">✓ Early releases</span>
+          <span class="pill pro">✓ Constant feedback</span>
+          <span class="pill pro">✓ Simple</span>
+          <span class="pill con">✗ Needs discipline</span>
+          <span class="pill con">✗ Time estimation critical</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title">⚠️ Key Exam Distinction</div>
+      <p style="color:var(--txt2);font-size:14px"><strong>Agile vs I&I:</strong> Agile increments are <strong>time-bounded</strong> (e.g. 2-week sprint). I&I increments are <strong>work-bounded</strong> (defined by amount of work). Agile IS a type of I&I — it builds on top of it.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════ SCRUM ═══════════ -->
+<div class="section" id="scrum">
+  <div class="sec-head">
+    <div class="sec-num" style="-webkit-text-stroke-color:var(--teal);">🏉</div>
+    <div>
+      <div class="sec-title">Scrum Framework</div>
+      <div class="sec-sub">The most popular Agile framework — used in your course project!</div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="grid-item">
+      <h4 style="color:var(--accent);">👑 Product Owner</h4>
+      <p>Owns the vision. Reprioritises the backlog constantly. <strong>Final arbiter</strong> on requirements.</p>
+    </div>
+    <div class="grid-item">
+      <h4 style="color:var(--teal);">🏃 ScrumMaster</h4>
+      <p>Part of the dev team. Facilitates Scrum process. <strong>Leader, NOT manager.</strong> Removes impediments.</p>
+    </div>
+    <div class="grid-item">
+      <h4 style="color:var(--purple);">🧑‍💻 Dev Team</h4>
+      <p>Devs, analysts, designers, domain experts. <strong>Autonomous</strong> on HOW to build. Collaborative.</p>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif;font-size:18px;margin:28px 0 16px;">5 Scrum Ceremonies</h3>
+
+  <div class="mnem">
+    <div class="mnem-icon">🧠</div>
+    <div>
+      <span class="mnem-label">Mnemonic — "Please Don't Rush Retro Backlog" (in sprint order)</span>
+      <div class="mnem-body"><strong>P</strong>lanning &nbsp;→&nbsp; <strong>D</strong>aily Scrum &nbsp;→&nbsp; <strong>R</strong>eview &nbsp;→&nbsp; <strong>R</strong>etro &nbsp;→&nbsp; <strong>B</strong>acklog Refinement (parallel)</div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-circle" style="background:rgba(249,115,22,.15);border-color:var(--accent);">📋</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">1. Sprint Planning</div>
+        <div class="tl-desc">Dev team + product owner pull items from Product Backlog into Sprint Backlog. Break each item into tasks. Estimate how many items fit in the time window. Prioritise carefully.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-circle" style="background:rgba(45,212,191,.15);border-color:var(--teal);">☀️</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">2. Daily Scrum (Standup)</div>
+        <div class="tl-desc">~15 minutes every day. Three questions: <strong>What did I do yesterday? What will I do today? Any impediments?</strong> Can be over WhatsApp/Discord. It's a commitment to the team.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-circle" style="background:rgba(96,165,250,.15);border-color:var(--blue);">🎬</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">3. Sprint Review</div>
+        <div class="tl-desc">Live demo to product owner. Product owner decides which items are "Done". Done = <strong>code complete + deployed to appropriate env + adequately tested.</strong></div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-circle" style="background:rgba(244,114,182,.15);border-color:var(--pink);">🪞</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">4. Sprint Retrospective</div>
+        <div class="tl-desc">Reflect on HOW the team worked (process, not product). Safe space — avoid blaming. How can we improve? Be transparent.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-circle" style="background:rgba(167,139,250,.15);border-color:var(--purple);">✂️</div></div>
+      <div class="tl-content">
+        <div class="tl-title">5. Backlog Refinement (parallel)</div>
+        <div class="tl-desc">Break large items into smaller ones. Adjust estimates. Reassess priorities. Prune unnecessary items. Top items are most granular; only one item is THE top priority.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <div class="alert-icon">💡</div>
+    <div class="alert-body"><strong>Review vs Retrospective:</strong> Sprint Review = does the <em>software</em> work? (product). Sprint Retrospective = did the <em>team</em> work well? (process). A very common exam mix-up!</div>
+  </div>
+
+</div>
+
+<!-- ═══════════ S2: REQUIREMENTS ═══════════ -->
+<div class="section" id="s2">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="sec-title">Requirements Engineering</div>
+      <div class="sec-sub">Capturing what the system needs to do — and proving it was done</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-accent teal"></div>
+    <h3>📌 What is a Software Requirement?</h3>
+    <p>A requirement specifies the <strong>business functions</strong> a user can perform using the system in different situations/contexts, and the <strong>quality of experience</strong> the user will have.</p>
+    <p style="margin-top:10px">User requirements are often <em>vague, high-level, and incomplete</em> — more like business goals than technical specs. The software engineer bridges that gap.</p>
+
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">Mnemonic — Requirements Engineering = "GAS"</span>
+        <div class="mnem-body"><strong>G</strong>athering &nbsp;→&nbsp; <strong>A</strong>nalysis &nbsp;→&nbsp; <strong>S</strong>pecification &nbsp;&nbsp; (not always sequential — back &amp; forth with client)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px" id="types">
+    <div class="grid-item">
+      <h4 style="color:var(--green);">✅ Functional Requirements</h4>
+      <p>Product features essential to user task completion. <em>WHAT the system does.</em></p>
+      <p style="margin-top:8px;font-size:12px;color:var(--txt3);">e.g. "User can log in", "Admin can add users", "ATM dispenses cash"</p>
+    </div>
+    <div class="grid-item">
+      <h4 style="color:var(--blue);">⚙️ Non-Functional Requirements</h4>
+      <p>Quality attributes — <em>HOW WELL the system does it.</em></p>
+      <div class="mnem" style="margin:10px 0 4px;padding:10px 14px;">
+        <div>
+          <span class="mnem-label">Mnemonic: "USRPAS"</span>
+          <div class="mnem-body" style="font-size:12px;"><strong>U</strong>sability · <strong>S</strong>ecurity · <strong>R</strong>eliability · <strong>P</strong>erformance · <strong>A</strong>vailability · <strong>S</strong>calability</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:8px">
+    <div class="card-accent pink"></div>
+    <h3>🖥️ UI Requirements &amp; Artefacts</h3>
+    <p>UI requirements are <strong>high-level</strong> — focus on important aspects, not minor details. Hand-drawing forces economy.</p>
+    <table style="margin-top:14px">
+      <tr><th>Artefact</th><th>Fidelity</th><th>Purpose</th><th>Created by</th></tr>
+      <tr><td><strong>Wireframe</strong></td><td>🟡 Low</td><td>Quick sketch — format &amp; structure of content. Gain consensus.</td><td>PM or UX</td></tr>
+      <tr><td><strong>Mockup</strong></td><td>🟠 Medium</td><td>Realistic visuals with logos, colours, icons. Detailed critique.</td><td>UX Designer</td></tr>
+      <tr><td><strong>Prototype</strong></td><td>🔴 High</td><td>Interactive simulation. Real user testing.</td><td>UX Designer</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<!-- TOOLS: USE CASES, USER STORIES, UAT -->
+<div class="section" id="tools">
+  <div class="sec-head">
+    <div class="sec-num" style="-webkit-text-stroke-color:var(--purple);">🛠</div>
+    <div>
+      <div class="sec-title">Tools for Requirements</div>
+      <div class="sec-sub">Use cases, user stories, and acceptance tests</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-accent purple"></div>
+    <h3>📊 Use Case Diagrams (UML)</h3>
+    <p>A <strong>use case</strong> = list of actions defining interactions between a role and a system to achieve a goal.</p>
+    <table style="margin-top:14px">
+      <tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td>🥚 Oval</td><td>Use Case (action)</td><td>"Eat Food", "Withdraw Cash"</td></tr>
+      <tr><td>🧍 Stick figure</td><td>Actor (external)</td><td>Bank Customer, Chef, Admin</td></tr>
+      <tr><td>📦 Rectangle</td><td>System Boundary</td><td>"Restaurant (simplified)"</td></tr>
+      <tr><td>— Line</td><td>Association</td><td>Actor interacts with Use Case</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent yellow"></div>
+    <h3>📖 User Stories</h3>
+    <p>The preferred tool in Agile. Focus on <strong>user benefits</strong>, not system benefits.</p>
+
+    <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0;font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--teal)">
+      As a <span style="color:var(--yellow)">tenant</span>, I can <span style="color:var(--green)">unlock the doors</span> to <span style="color:var(--pink)">enter my apartment</span>.<br>
+      <span style="color:var(--txt3);font-size:12px">&nbsp;&nbsp;&nbsp;&nbsp;[who / role]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[what / capability]&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[why / business value]</span>
+    </div>
+
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">User Story Rules: "WWW + AT"</span>
+        <div class="mnem-body"><strong>W</strong>ho–<strong>W</strong>hat–<strong>W</strong>hy format &nbsp;·&nbsp; Focus on user (not system) benefits &nbsp;·&nbsp; Must have <strong>A</strong>cceptance <strong>T</strong>ests attached (test-driven development)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent green"></div>
+    <h3>✅ Acceptance Testing (Given-When-Then)</h3>
+    <p>How we know a requirement has been met. An acceptance test specifies, for a given situation/context, the output or behaviour the system will produce.</p>
+
+    <div style="background:var(--surface2);border-radius:10px;padding:18px 22px;margin:14px 0">
+      <p style="font-size:13px;color:var(--txt3);margin-bottom:10px">EXAMPLE:</p>
+      <p style="font-size:14px"><strong>User Story:</strong> <span style="color:var(--txt2)">As a tenant, I can unlock the doors to enter my apartment.</span></p>
+      <p style="font-size:14px;margin-top:10px"><strong>UAT:</strong> <span style="color:var(--teal)">Given</span> I am the tenant and I have the correct password, <span style="color:var(--yellow)">when</span> I fill in my password, <span style="color:var(--green)">then</span> my door should unlock.</p>
+      <p style="font-size:14px;margin-top:10px"><strong>Non-Functional Test:</strong> <span style="color:var(--txt2)">The system should respond in under 1 second to any password input.</span></p>
+    </div>
+
+    <div class="grid2">
+      <div class="grid-item">
+        <h4 style="color:var(--green)">User Acceptance Test (UAT)</h4>
+        <p>Verifies software works <strong>for the user</strong>. Uses Given-When-Then. May be conducted by the client.</p>
+      </div>
+      <div class="grid-item">
+        <h4 style="color:var(--blue)">Operational Acceptance Test (OAT)</h4>
+        <p>Verifies <strong>system readiness</strong> — infrastructure, performance, backup/recovery.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent blue"></div>
+    <h3>📋 Good Requirements are DATAT</h3>
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">Mnemonic — "DATAT" (5 qualities of a good requirement)</span>
+        <div class="mnem-body">
+          <strong>D</strong>ocumented — recorded for future use<br>
+          <strong>A</strong>ctionable — broken into tasks that can be implemented<br>
+          <strong>T</strong>raceable — who said what, which meeting, when<br>
+          <strong>A</strong>cceptance-testable — has acceptance tests attached<br>
+          <strong>T</strong>ied to business needs — expressed as user stories (who-what-why)
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- REQUIREMENTS ANALYSIS & PRIORITISATION -->
+<div class="section" id="sizing">
+  <div class="sec-head">
+    <div class="sec-num" style="-webkit-text-stroke-color:var(--pink);">📏</div>
+    <div>
+      <div class="sec-title">Sizing &amp; Prioritisation</div>
+      <div class="sec-sub">How to estimate effort and prioritise what gets built first</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-accent pink"></div>
+    <h3>📏 Requirements Sizing (Story Points)</h3>
+    <p>Each user story gets a <strong>size point</strong> value based on estimated effort.</p>
+
+    <table style="margin-top:14px">
+      <tr><th>Identifier</th><th>User Story</th><th>Points</th></tr>
+      <tr><td>ST-1</td><td>As an authorized person, I can keep doors locked at all times, so that…</td><td>4 pts</td></tr>
+      <tr><td>ST-2</td><td>As an authorized person, I can lock doors on demand, so that…</td><td>3 pts</td></tr>
+      <tr><td>ST-4</td><td>As an authorized person, I can unlock the doors (max 3 attempts), so that…</td><td>9 pts</td></tr>
+      <tr><td>ST-5</td><td>As a landlord, I can manage authorized persons at runtime, so that…</td><td>10 pts</td></tr>
+    </table>
+
+    <div class="formula">Project Duration = Total Size (pts) ÷ Velocity (pts/day)</div>
+    <p style="color:var(--txt2);font-size:14px"><strong>Velocity</strong> = how many story points the team completes per day/sprint, estimated from past sprints.</p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent yellow"></div>
+    <h3>⚖️ Requirements Prioritisation — Eisenhower Matrix</h3>
+
+    <div class="mnem">
+      <div class="mnem-icon">🧠</div>
+      <div>
+        <span class="mnem-label">Mnemonic — "Do Plan Delegate Eliminate" (clockwise from Q1)</span>
+        <div class="mnem-body"><strong>Q1</strong> Urgent + Important → <strong>DO</strong> &nbsp;|&nbsp; <strong>Q2</strong> Not Urgent + Important → <strong>PLAN</strong> &nbsp;|&nbsp; <strong>Q3</strong> Urgent + Not Important → <strong>DELEGATE</strong> &nbsp;|&nbsp; <strong>Q4</strong> Neither → <strong>ELIMINATE</strong></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="grid-item" style="border-color:var(--accent)">
+        <h4 style="color:var(--accent)">Q1 — DO 🔥</h4>
+        <p>Urgent AND Important. Tackle immediately.</p>
+      </div>
+      <div class="grid-item" style="border-color:var(--blue)">
+        <h4 style="color:var(--blue)">Q2 — PLAN 📅</h4>
+        <p>Not Urgent but Important. Schedule for later — these are often the most valuable long-term.</p>
+      </div>
+      <div class="grid-item" style="border-color:var(--yellow)">
+        <h4 style="color:var(--yellow)">Q3 — DELEGATE 👋</h4>
+        <p>Urgent but Not Important. Pass it to someone else.</p>
+      </div>
+      <div class="grid-item" style="border-color:var(--txt3)">
+        <h4 style="color:var(--txt3)">Q4 — ELIMINATE 🗑</h4>
+        <p>Not Urgent and Not Important. Drop it.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent purple"></div>
+    <h3>🔗 Requirements Analysis in Sprint Planning</h3>
+    <p>Sprint Planning has two halves:</p>
+    <div class="grid2" style="margin-top:14px">
+      <div class="grid-item">
+        <h4>1st Half 👥</h4>
+        <p>Whole team + product owner select product backlog items they believe can be completed during the sprint.</p>
+      </div>
+      <div class="grid-item">
+        <h4>2nd Half 🔨</h4>
+        <p>Developers break each item into actionable tasks: architecture, design, coding, testing, deployment, documentation…</p>
+      </div>
+    </div>
+
+    <div class="alert alert-warn" style="margin-top:16px">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-body"><strong>Requirements Analysis</strong> also involves: evaluating feasibility, identifying business rules, future-proofing code for policy changes, and eliciting further requirements from the client.</div>
+    </div>
+  </div>
+
+  <!-- Recommended tools -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-accent teal"></div>
+    <h3>🧰 Recommended Tools</h3>
+    <p style="color:var(--txt2);font-size:14px;margin-bottom:14px">For tracking requirements, user stories, and sprints:</p>
+    <div class="pills">
+      <span class="pill pro">GitHub Projects</span>
+      <span class="pill pro">Trello</span>
+      <span class="pill pro">Taiga</span>
+      <span class="pill pro">Notion</span>
+      <span class="pill pro">Monday</span>
+      <span class="pill pro">Azure DevOps</span>
+      <span class="pill pro">Kanboard</span>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end container -->
+<footer>COMS 3009A Software Design · Wits University · Notes from S1 &amp; S2 lecture slides</footer>
+</body>
+</html>
